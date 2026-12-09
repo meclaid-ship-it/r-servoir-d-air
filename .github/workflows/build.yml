@@ -13,15 +13,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build with Buildozer
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+
+      - name: Install Buildozer and Cython
+        run: |
+          pip3 install --upgrade pip
+          pip3 install --user --upgrade buildozer cython==0.29.33 virtualenv
+
+      - name: Build APK
+        run: |
+          export PATH=$PATH:~/.local/bin
+          yes | buildozer -v android debug || true
+          SDKM=$(find ~/.buildozer -name "sdkmanager" | head -n 1)
+          yes | "$SDKM" "build-tools;34.0.0" "platforms;android-33"
+          yes | buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Anti-Belier-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
