@@ -27,8 +27,9 @@ jobs:
         run: |
           export PATH=$PATH:~/.local/bin
           yes | buildozer -v android debug || true
-          SDKM=$(find ~/.buildozer -name "sdkmanager" | head -n 1)
-          yes | "$SDKM" "build-tools;34.0.0" "platforms;android-33"
+          SDK_DIR="$HOME/.buildozer/android/platform/android-sdk"
+          SDKM=$(find "$SDK_DIR" -name "sdkmanager" -type f | head -n 1)
+          yes | "$SDKM" --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platforms;android-33"
           yes | buildozer -v android debug
 
       - name: Upload APK artifact
